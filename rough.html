@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Common button style */
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Purple Follow button */
+        .follow-btn {
+            background: #6200ff;
+            color: white;
+        }
+
+        /* Light grey Search button */
+        .search-btn {
+            background: #e5e7eb;
+            color: black;
+        }
+
+        /* Icon sizes */
+        .btn img {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* White icon filter */
+        .icon-white {
+            filter: brightness(0) invert(1);
+        }
+
+        /* Default black icon */
+        .icon-black {
+            filter: brightness(0);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="btn-group">
+        <button class="btn follow-btn">
+            <img src="https://static.xx.fbcdn.net/rsrc.php/v4/yw/r/LJ8KuNpi23A.png" class="icon-white">
+            Follow
+        </button>
+
+        <button class="btn search-btn">
+            <img src="https://static.xx.fbcdn.net/rsrc.php/v4/yw/r/LJ8KuNpi23A.png" class="icon-black">
+            Search
+        </button>
+    </div>
+
+</body>
+
+</html>
