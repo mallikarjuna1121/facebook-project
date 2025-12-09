@@ -13,6 +13,7 @@ if(isset($_POST['action']) && $_POST['action']=="login"){
     if($res->num_rows == 1){
         $u = $res->fetch_assoc();
         $_SESSION['user_id'] = $u['User_id'];
+        $_SESSION['username']=$u['Name'];
         echo "success";
     } else {
         echo "invalid";

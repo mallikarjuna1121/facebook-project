@@ -10,13 +10,13 @@ if (!isset($_SESSION['user_id'])) {
 
 $logged_user_id = $_SESSION['user_id'];
 
-function render_post($p) {
+function render_post($p,$username) {
     echo <<<HTML
 <div class="post-box">
     <div class="post-header">
         <img src="./images/mark.jpg" alt="">
         <div class="post-details">
-            <a href="">{$p['name']}</a>
+            <a href="">{$username}</a>
             <img src="./images/blue.svg" alt="" class="posts-icon">
             <p><b>{$p['posting_date']}</b></p>
         </div>
@@ -66,17 +66,25 @@ HTML;
 }
 
 // Handle adding new post
-if(isset($_POST['new_post']) && trim($_POST['new_post']) != ""){
-    $post = $conn->real_escape_string(trim($_POST['new_post']));
-    $sql = "INSERT INTO tWall(user_id, posting_date, post) VALUES($logged_user_id, NOW(), '$post')";
-    $conn->query($sql);
-}
+            // if(isset($_POST['new_post']) && trim($_POST['new_post']) != ""){
+            //     $post = $conn->real_escape_string(trim($_POST['new_post']));
+            //     $sql = "INSERT INTO tWall(user_id, posting_date, post) VALUES($logged_user_id, NOW(), '$post')";
+            //     $conn->query($sql);
+            // }
 
 // Determine which user's posts to show
 $view_uid = $logged_user_id; // default: logged-in user
+
+
+
 if(isset($_POST['view_friend_id'])){
     $view_uid = intval($_POST['view_friend_id']);
 }
+$view_user_sql = "SELECT Name FROM tUser WHERE user_id=$view_uid";
+$view_user_res = $conn->query($view_user_sql);
+$view_user = $view_user_res->fetch_assoc();
+$view_user_name = $view_user['Name'];
+
 
 // Fetch posts
 $post_sql = "SELECT * FROM tWall WHERE user_id=$view_uid ORDER BY posting_date DESC";
@@ -256,15 +264,15 @@ $friends = $conn->query($friends_sql);
 
                 <!-- ADD NEW POST -->
                 <div class="post-box">
-                    <form method="POST">
+                    <form method="POST" id="postForm">
                         <textarea name="new_post" rows="3" cols="52" placeholder="Write something..."></textarea><br>
-                        <button type="submit">Add Post</button>
+                        <button type="submit" onclick="">Add Post</button>
                     </form>
                 </div>
 
                 <!-- DISPLAY POSTS -->
                 <div id="wallPosts">
-                    <?php while ($p = $all_posts->fetch_assoc()) { render_post($p); } ?>
+                    <?php while ($p = $all_posts->fetch_assoc()) { render_post($p, $view_user_name); } ?>
                 </div>
             </div>
         </div>
@@ -282,6 +290,35 @@ $friends = $conn->query($friends_sql);
             document.querySelector('.dropdown-menu-profile').style.display = 'none';
         }
     });
+
+    document.querySelector("#postForm").onsubmit = function(e) {
+    e.preventDefault();
+
+    let formData = new FormData(this);
+
+    fetch("add_post.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.status === "success") {
+            // Clear the textbox
+            document.querySelector("textarea[name='new_post']").value = "";
+
+            // Reload only the posts section (no page refresh)
+            fetch("load_posts.php")
+                .then(r => r.text())
+                .then(html => {
+                    document.getElementById("wallPosts").innerHTML = html;
+                });
+        } else {
+            // Show error message (optional)
+            console.error("Error:", res.message);
+        }
+    });
+};
+
     </script>
 </body>
 </html>
